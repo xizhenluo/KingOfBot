@@ -4,6 +4,9 @@
     <!-- <a class="navbar-brand" href="/">KingOfBots</a> --> <!-- 商标 --> <!-- 通过修改超链接href的值可以实现点击跳转 -->
     <!-- 上述使用<a></a>的方法会导致每次切换页面时重新刷新，可以换成如下用<router-link></router-link> -->
     <router-link class="navbar-brand" :to="{name: 'home'}">KingOfBots</router-link> <!-- 跳转页面可以用定义的name来引导 -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
     <div class="collapse navbar-collapse" id="navbarText">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">

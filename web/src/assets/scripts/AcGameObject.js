@@ -40,7 +40,7 @@ export class AcGameObject { // 这个类需要export出去，供其子类引用
 
 let last_timestamp // 上一次被执行的时刻
 
-const step = timestamp => { // step函数传入的是当前执行的时刻timestamp
+const step = timestamp => { // 定义requestAnimationFram()函数的回调函数step()，step函数传入的是当前执行的时刻timestamp
     for (let obj of AC_GAME_OBJECTS) { // of用于遍历数组元素值
         if (!obj.has_called_start) { // 如果该对象未被执行过start()函数
             obj.has_called_start = true // 就执行start()函数，同时记录其状态为已经被执行过
