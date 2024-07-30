@@ -17,7 +17,7 @@ export class GameMap extends AcGameObject {
         this.rows = 13
         this.cols = 14
 
-        this.inner_walls_count = 20 // 内部障碍物格子数
+        this.inner_walls_count = 0 // 内部障碍物格子数
         this.walls = [] // 定义一个数组用来储存墙
 
         this.snakes = [ // 定义一个数组来存储两条蛇的信息
@@ -142,6 +142,24 @@ export class GameMap extends AcGameObject {
             snake.next_step();
         }
     }
+
+    check_valid(cell) { // 检测格子是否合法（撞墙、撞车）
+        for (const wall of this.walls) {
+            if (wall.r === cell.r && wall.c == cell.c) return false
+        }
+        for (const snake of this.snakes) {
+            let k = snake.cells.length
+            if (!snake.check_tail_increasing()) { // 如果本轮蛇不增长，那么由于蛇尾会缩，所以不要判断是否撞蛇尾，故遍历个数减一
+                k --
+            }
+            for (let i = 0; i < k; i++) {
+                if (snake.cells[i].r === cell.r && snake.cells[i].c === cell.c) return false
+            }
+        }
+        return true
+    }
+    /*上述判断逻辑有bug：对于地图为正方形的情况，有可能两条蛇同时到达同一个格子，导致双方都在判断时认为该格子合法，
+    从而出现共用同一格但双方都不淘汰的情况*/
 
     update() {
         // GameMap类的update()函数就是把地图（草坪）画出来
