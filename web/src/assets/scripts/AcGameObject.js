@@ -7,7 +7,7 @@ export class AcGameObject { // 这个类需要export出去，供其子类引用
     constructor() { // 构造函数
         AC_GAME_OBJECTS.push(this)
         this.has_called_start = false // 记录该对象是否被执行过start()
-        this.timedeta = 0 // 记录该对象在这一帧被执行时距离上一帧被执行的时间间隔
+        this.timedelta = 0 // 记录该对象在这一帧被执行时距离上一帧被执行的时间间隔（单位：毫秒）
 
     }
 
@@ -28,7 +28,7 @@ export class AcGameObject { // 这个类需要export出去，供其子类引用
 
         for (let i in AC_GAME_OBJECTS) { // in用于遍历数组元素下标
             const obj = AC_GAME_OBJECTS[i]
-            if (obj == this) {
+            if (obj === this) {
                 AC_GAME_OBJECTS.splice(i)
                 break
             }
@@ -46,7 +46,7 @@ const step = timestamp => { // 定义requestAnimationFram()函数的回调函数
             obj.has_called_start = true // 就执行start()函数，同时记录其状态为已经被执行过
             obj.start()
         } else { // 否则，如果已经被执行过start()
-            obj.timedeta = timestamp - last_timestamp
+            obj.timedelta = timestamp - last_timestamp
             obj.update()
         }
     }

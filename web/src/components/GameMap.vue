@@ -2,7 +2,7 @@
 
 <template>
     <div ref="parent" class="gamemap"> <!-- 把parent指向div -->
-        <canvas ref="canvas"></canvas> <!-- 游戏地图是创建在一张画布上的 -->
+        <canvas ref="canvas" tabindex="0"></canvas> <!-- 游戏地图是创建在一张画布上的 --> <!-- tabindex属性为0，使得canvas能获取用户输入 -->
     </div>
 </template>
 

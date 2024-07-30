@@ -1,4 +1,5 @@
 import { AcGameObject } from "./AcGameObject"; // 引入基类的文件
+import { Snake } from "./Snake";
 import { Wall } from "./Wall"; // 引入Wall类的文件，因为要在GameMap中创建墙
 // import是否使用大括号？区别在于：如果导入的函数或方法或类是export的，就需要大括号；如果是export default的，则不要大括号。
 
@@ -14,18 +15,24 @@ export class GameMap extends AcGameObject {
         this.L = 0 // 每一个格子的绝对距离（以后都用相对距离计算）
 
         this.rows = 13
-        this.cols = 13
+        this.cols = 14
 
         this.inner_walls_count = 20 // 内部障碍物格子数
         this.walls = [] // 定义一个数组用来储存墙
+
+        this.snakes = [ // 定义一个数组来存储两条蛇的信息
+            // info对象直接写成{属性:值,}
+            new Snake({id: 0, color: "#4876EC", r: this.rows - 2, c: 1}, this),
+            new Snake({id: 1, color: "#F94848", r: 1, c: this.cols - 2}, this),
+        ]
     }
 
     check_connectivity(g, sx, sy, tx, ty) { // 用于检验生成的地图是否连通的函数，传入参数为墙分布数组g，起点和终点坐标
         // 使用BFS的洪水覆盖算法
-        if (sx == tx && sy == ty) return true // 递归终止条件：起点和终点重合
+        if (sx === tx && sy === ty) return true // 递归终止条件：起点和终点重合
         g[sx][sy] = true // 把当前位置记为已走过
 
-        let dx = [1, 0, -1, 0], dy = [0, 1, 0, -1]
+        let dx = [0, 1, 0, -1], dy = [1, 0, -1, 0]
         for (let i = 0; i < 4; i++) {
             let x = sx + dx[i], y = sy + dy[i]
             if (!g[x][y] && this.check_connectivity(g, x, y, tx, ty)) // 如果下一个位置没走过或者不是墙，并且下一个位置能连通到终点
@@ -45,10 +52,10 @@ export class GameMap extends AcGameObject {
 
         // 给四周加上墙
         for (let r = 0; r < this.rows; r++) {
-            g[r][0] = g[r][this.rows - 1] = true // 左右两边的墙
+            g[r][0] = g[r][this.cols - 1] = true // 左右两边的墙
         }
         for (let c = 1; c < this.cols - 1; c++) {
-            g[0][c] = g[this.cols - 1][c] = true
+            g[0][c] = g[this.rows - 1][c] = true
         }
 
         // 给内部添加随机墙
@@ -56,19 +63,19 @@ export class GameMap extends AcGameObject {
             for (let j = 0; j < 1000; j ++) {
                 let r = parseInt(Math.random() * this.rows)
                 let c = parseInt(Math.random() * this.cols) 
-                if (g[r][c] || g[c][r]) {
+                if (g[r][c] || g[this.rows - 1 - r][this.cols - 1 - c]) {
                     continue
                 }
-                if (r == 1 && c == this.cols - 2 || r == this.rows - 2 && c == 1) {
+                if (r === 1 && c === this.cols - 2 || r === this.rows - 2 && c === 1) {
                     continue
                 }
-                g[r][c] = g[c][r] = true
+                g[r][c] = g[this.rows - 1 - r][this.cols - 1 - c] = true
                 break
             }
         }
 
         const copy_g = JSON.parse(JSON.stringify(g)) // 把g拷贝一份
-        if (!this.check_connectivity(copy_g, this.cols - 2, 1, 1, this.rows - 2)) return false
+        if (!this.check_connectivity(copy_g, this.rows - 2, 1, 1, this.cols - 2)) return false
 
         // 遍历g数组，在为true的位置创建Wall对象并加入walls数组
         for (let r = 0; r < this.rows; r++) {
@@ -82,11 +89,34 @@ export class GameMap extends AcGameObject {
         return true
     }
 
+    add_listening_events() { // 绑定事件的函数
+        this.ctx.canvas.focus()
+
+        const [snake0, snake1] = this.snakes
+        this.ctx.canvas.addEventListener("keydown", e => { // 绑定一个输入事件
+            //console.log(e.key)
+            if (e.key === 'w') snake0.set_direction(0);
+            else if (e.key === 'd') snake0.set_direction(1);
+            else if (e.key === 's') snake0.set_direction(2);
+            else if (e.key === 'a') snake0.set_direction(3);
+            else if (e.key === 'ArrowUp') snake1.set_direction(0);
+            else if (e.key === 'ArrowRight') snake1.set_direction(1);
+            else if (e.key === 'ArrowDown') snake1.set_direction(2);
+            else if (e.key === 'ArrowLeft') snake1.set_direction(3);
+            console.log(snake0.direction)
+            console.log(snake1.direction)
+            console.log(snake0.status)
+            console.log(snake1.status)
+        })
+    }
+
     start() { // 父类定义的start()和update()函数并没有实装，需要在子类中重写定义
         // GameMap类的start()函数就是创建墙（把Wall对象存入AC_GAME_OBJECTS数组）
         for (let i = 0; i < 1000; i++) { // 如果生成的地图不连通，则重新生成
             if (this.create_walls()) break
         }
+
+        this.add_listening_events()
     }
 
     update_size() { // 用于更新GameMap尺寸的函数
@@ -97,9 +127,29 @@ export class GameMap extends AcGameObject {
         this.ctx.canvas.height = this.L * this.rows
     }
 
+    check_ready() { //用于判断两个玩家是否均已经输入指令和均处于待机状态
+        for (const snake of this.snakes) {
+            if (snake.status !== 'idle') return false
+            if (snake.direction === -1) return false 
+            /* 注意：JS语言中，==会把左右进行隐式转化后比较值，例如字符转化为整数后如果与待比较整数相等就会返回true
+            ===则不进行转化，只要类型不同就会false。同理有!=和!==*/
+        }
+        return true
+    }
+
+    next_step() { // 让两条蛇进入下一回合
+        for (const snake of this.snakes) {
+            snake.next_step();
+        }
+    }
+
     update() {
         // GameMap类的update()函数就是把地图（草坪）画出来
         this.update_size()
+        //console.log(this.check_ready())
+        if (this.check_ready()) {
+            this.next_step()
+        }
         this.render() // 每一帧渲染一次
     }
 
@@ -107,7 +157,7 @@ export class GameMap extends AcGameObject {
         const color_even ="#A2D149", color_odd = "#AAD751"
         for (let r = 0; r < this.rows; r++) {
             for (let c = 0; c < this.cols; c++) {
-                if ((r + c) % 2 == 0) {
+                if ((r + c) % 2 === 0) {
                     this.ctx.fillStyle = color_even
                 } else {
                     this.ctx.fillStyle = color_odd
