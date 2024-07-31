@@ -44,8 +44,8 @@ export class Snake extends AcGameObject {
     }
 
     check_tail_increasing() { // 判断该回合蛇是否增长：前10轮都会增长，之后每三轮增长一次
-        if (this.step <= 10) return true
-        if (this.step % 3 === 1) return true
+        if (this.gamemap.step <= 10) return true
+        if (this.gamemap.step % 3 === 1) return true
         return false
     }
 
@@ -59,17 +59,16 @@ export class Snake extends AcGameObject {
         this.next_cell = new Cell(this.cells[0].r + this.dr[d], this.cells[0].c + this.dc[d]);
         this.direction = -1; // 朝当前方向移动后就清空当前方向
         this.status = 'move'; // 状态由静止变为移动
-        this.step ++;
+
+        if (!this.gamemap.check_valid(this.next_cell)) {
+            this.status = 'die'
+        }
 
         const k = this.cells.length
         for (let i = k; i > 0; i--) {
             // 把cells[i - 1]赋值给cells[i]，注意需要用JSON复制其值，不能写this.cells[i] = this.cells[i - 1]，否则传的是引用（因为数组元素是对象而非基本类型）
             // 如此一来就把所有元素都向右移动了一位，使得蛇头被复制了一份出来，此时cell[0]是虚拟蛇头，用来实现移动动画
             this.cells[i] = JSON.parse(JSON.stringify(this.cells[i - 1]))
-        }
-
-        if (!this.gamemap.check_valid(this.next_cell)) {
-            this.status = 'die'
         }
     }
 

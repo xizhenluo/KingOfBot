@@ -6,9 +6,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 // 这是一个返回html页面的类，用于前后端不分离的写法
 // 前后端不分离要用Controller，默认会在templates中寻找并返回
 @Controller
-@RequestMapping("/pk/")
 public class IndexController {
-    @RequestMapping("index/")
+    @RequestMapping("/")
     public String index() {
         return "pk/index.html";
     }

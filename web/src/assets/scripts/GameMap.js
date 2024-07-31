@@ -14,8 +14,8 @@ export class GameMap extends AcGameObject {
         this.parent = parent
         this.L = 0 // 每一个格子的绝对距离（以后都用相对距离计算）
 
-        this.rows = 13
-        this.cols = 14
+        this.rows = 9
+        this.cols = 10
 
         this.inner_walls_count = 0 // 内部障碍物格子数
         this.walls = [] // 定义一个数组用来储存墙
@@ -25,6 +25,8 @@ export class GameMap extends AcGameObject {
             new Snake({id: 0, color: "#4876EC", r: this.rows - 2, c: 1}, this),
             new Snake({id: 1, color: "#F94848", r: 1, c: this.cols - 2}, this),
         ]
+
+        this.step = 0; // 回合数应该在GameMap里面统一记录，否则会出现两条蛇回合数更新不同步的情况，出现本来平局却判成一方输掉的bug
     }
 
     check_connectivity(g, sx, sy, tx, ty) { // 用于检验生成的地图是否连通的函数，传入参数为墙分布数组g，起点和终点坐标
@@ -138,6 +140,7 @@ export class GameMap extends AcGameObject {
     }
 
     next_step() { // 让两条蛇进入下一回合
+        this.step ++;
         for (const snake of this.snakes) {
             snake.next_step();
         }
