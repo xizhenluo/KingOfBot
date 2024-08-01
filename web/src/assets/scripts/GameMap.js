@@ -14,10 +14,10 @@ export class GameMap extends AcGameObject {
         this.parent = parent
         this.L = 0 // 每一个格子的绝对距离（以后都用相对距离计算）
 
-        this.rows = 9
-        this.cols = 10
+        this.rows = 13
+        this.cols = 14
 
-        this.inner_walls_count = 0 // 内部障碍物格子数
+        this.inner_walls_count = 20 // 内部障碍物格子数
         this.walls = [] // 定义一个数组用来储存墙
 
         this.snakes = [ // 定义一个数组来存储两条蛇的信息
@@ -105,10 +105,10 @@ export class GameMap extends AcGameObject {
             else if (e.key === 'ArrowRight') snake1.set_direction(1);
             else if (e.key === 'ArrowDown') snake1.set_direction(2);
             else if (e.key === 'ArrowLeft') snake1.set_direction(3);
-            console.log(snake0.direction)
-            console.log(snake1.direction)
-            console.log(snake0.status)
-            console.log(snake1.status)
+            //console.log(snake0.direction)
+            //console.log(snake1.direction)
+            //console.log(snake0.status)
+            //console.log(snake1.status)
         })
     }
 

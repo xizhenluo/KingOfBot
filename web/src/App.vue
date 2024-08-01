@@ -15,11 +15,29 @@
 import NavBar from "@/components/NavBar.vue" // 引入编写的NavBar组件
 import "bootstrap/dist/css/bootstrap.min.css" // 导入bootstrap的依赖
 import "bootstrap/dist/js/bootstrap"
+import $ from "jquery"
 
 // export用于描述该组件或页面的名字(name)；描述该组件或页面中用到的其他组件(components)
 export default {
   components: {
     NavBar
+  },
+
+  setup() {
+    $.ajax ({
+      url: "http://localhost:3000/user/account/token/",
+      type: "post",
+      data: {
+        username: "a",
+      password: "pa",
+      },
+      success(resp) {
+        console.log(resp)
+      },
+      error(resp) {
+        console.log(resp)
+      }
+    })
   }
 }
 </script>
