@@ -21,18 +21,32 @@
         <!-- 上述注意事项：如果要使用表达式，就需要加上:，上述三目运算使得class能够根据情况选择不同的值 -->
       </ul>
       <!-- 导航栏右半部分，是下滑菜单 -->
-      <ul class="navbar-nav">
+      <ul class="navbar-nav" v-if="$store.state.user.is_login"> <!--$表示取值-->
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            ChenYifan
+            {{ $store.state.user.username }}
           </a>
           <ul class="dropdown-menu">
             <li><router-link class="dropdown-item" :to="{name: 'user_bot_index'}">我的Bot</router-link></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">退出</a></li>
+            <li><a class="dropdown-item" href="#" @click="logout">退出</a></li>
           </ul>
         </li>
       </ul>
+
+      <ul class="navbar-nav" v-else>
+        <li class="nav-item dropdown">
+          <router-link class="nav-link" :to="{name: 'user_account_login'}" role="button">
+            登录
+          </router-link>
+        </li>
+        <li class="nav-item dropdown">
+          <router-link class="nav-link" :to="{name: 'user_account_register'}" role="button">
+            注册
+          </router-link>
+        </li>
+      </ul>
+
     </div>
   </div>
 </nav>
@@ -42,13 +56,20 @@
 
 import { useRoute } from 'vue-router'; // 引入获取当前页面路径所需的组件
 import { computed } from 'vue'; // 引入对变量做实时计算所需的组件
+import { useStore } from 'vuex';
 
 export default {
     setup() {
-        const route = useRoute("") // 取出当前所在的页面路径
+        const store = useStore();
+        const route = useRoute() // 取出当前所在的页面路径
         let route_name = computed(() => route.name) // 计算route的name，赋值给变量route_name
+        
+        const logout = () => {
+          store.dispatch("logout")
+        }
         return {
             route_name,
+            logout,
         }
     }
 }

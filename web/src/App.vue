@@ -15,7 +15,7 @@
 import NavBar from "@/components/NavBar.vue" // 引入编写的NavBar组件
 import "bootstrap/dist/css/bootstrap.min.css" // 导入bootstrap的依赖
 import "bootstrap/dist/js/bootstrap"
-import $ from "jquery"
+//import $ from "jquery"
 
 // export用于描述该组件或页面的名字(name)；描述该组件或页面中用到的其他组件(components)
 export default {
@@ -24,20 +24,50 @@ export default {
   },
 
   setup() {
-    $.ajax ({
-      url: "http://localhost:3000/user/account/token/",
-      type: "post",
-      data: {
-        username: "a",
-      password: "pa",
-      },
-      success(resp) {
-        console.log(resp)
-      },
-      error(resp) {
-        console.log(resp)
-      }
-    })
+    // $.ajax ({
+    //   url: "http://localhost:3000/user/account/token/",
+    //   type: "post",
+    //   data: {
+    //     username: "a",
+    //     password: "pa",
+    //   },
+    //   success(resp) {
+    //     console.log(resp)
+    //   },
+    //   error(resp) {
+    //     console.log(resp)
+    //   }
+    // })
+
+    // $.ajax ({
+    //   url: "http://localhost:3000/user/account/info/",
+    //   type: "get",
+    //   headers: {
+    //     Authorization: "Bearer " + "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI5NmJjOTYzMjA1MzM0N2E1OWQzM2UwZGU5OTMzZTkxZCIsInN1YiI6IjEiLCJpc3MiOiJzZyIsImlhdCI6MTcyMzc5MTgzMSwiZXhwIjoxNzI1MDAxNDMxfQ.GzU5iuwD5fRH9ulsxyjOP5A0iRt2K2Le1TGISz0l3uM"
+    //   },
+    //   success(resp) {
+    //     console.log(resp)
+    //   },
+    //   error(resp) {
+    //     console.log(resp)
+    //   }
+    // })
+
+    // $.ajax ({
+    //   url: "http://localhost:3000/user/account/register/",
+    //   type: "post",
+    //   data: {
+    //     username: "d",
+    //     password: "pd",
+    //     confirmedPassword: "pdd",
+    //   },
+    //   success(resp) {
+    //     console.log(resp)
+    //   },
+    //   error(resp) {
+    //     console.log(resp)
+    //   }
+    // })
   }
 }
 </script>
