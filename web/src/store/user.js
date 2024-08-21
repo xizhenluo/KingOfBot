@@ -11,7 +11,7 @@ export default {
     },
     getters: {
     },
-    mutations: {// mutations用来修改数据
+    mutations: {// mutations用来修改数据，其中的函数是同步操作函数（不需要从云端拉取信息），调用其中的函数需要用commit()
         updateUser(state, user) {
             state.id = user.id;
             state.username = user.username;
@@ -29,7 +29,7 @@ export default {
             state.is_login = false;
         }
     },
-    actions: { // 用来放置用于修改state的函数
+    actions: { // 用来放置用于修改state的函数，其中的函数是异步操作函数（要先从云端拉取信息再操作）调用其中的函数需要dispatch()
         login(context, data) {
             $.ajax ({
               url: "http://localhost:3000/user/account/token/",

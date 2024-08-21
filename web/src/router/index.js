@@ -87,10 +87,10 @@ const router = createRouter({
 router.beforeEach((to, from, next) => { // 在每次通过router进入某个页面之前会执行的函数
   // to表示需要跳转到的目标页面，from表示从哪个页面跳转，next表示执行的操作
 
-  const jwt_token = localStorage.getItem("jwt_token")
-  if (jwt_token) {
+  const jwt_token = localStorage.getItem("jwt_token") //每次路由之前先从localStorage里面取出jwt_token
+  if (jwt_token) { // 如果jwt_token存在，则在内存中更新token
     store.commit("updateToken", jwt_token)
-    store.dispatch("getInfo", {
+    store.dispatch("getInfo", { // 验证token是否有效，是则跳转到目标页面，否则删除localStorage中的jwt_token并且跳转到登录页面
       success() {
         next()
       },
@@ -99,16 +99,13 @@ router.beforeEach((to, from, next) => { // 在每次通过router进入某个页�
         next({name: "user_account_login"})
       }
     })
-  } else {
+  } else { // 如果jwt_token不存在，则判断目标页面是否需要授权
     if (to.meta.requestAuth && !store.state.user.is_login) { //如果目标页面需要授权而未登录，则跳转到登录页面
       next({name: "user_account_login"})
     } else { //否则，直接跳转到目标页面
       next()
     }
   }
-  
-        
-  
 })
 
 export default router

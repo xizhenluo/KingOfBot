@@ -9,15 +9,18 @@
 <script>
 import { GameMap } from '@/assets/scripts/GameMap';  // 要使用GameMap类的对象
 import { ref, onMounted } from 'vue'; // 要引入canvas的内容
+import { useStore } from 'vuex';
 
 export default {
     setup() {
+        const store = useStore();
+
         let parent = ref(null)
         let canvas = ref(null)
 
         // 当组件挂载完后需要执行onMounted函数
         onMounted(() => {
-            new GameMap(canvas.value.getContext('2d'), parent.value) // 创建一个GameMap对象
+            store.commit("updateGameObject", new GameMap(canvas.value.getContext('2d'), parent.value, store)) // 创建一个GameMap对象并且存储在全局变量中
         })
         return {
             parent,

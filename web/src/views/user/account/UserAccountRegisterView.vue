@@ -41,7 +41,7 @@ export default {
         let confirmedPassword = ref('')
         let error_message = ref('')
 
-        const register = () => {
+        const register = () => { // register不会修改state的值，因此不要放在user.js文件中
             $.ajax ({
               url: "http://localhost:3000/user/account/register/",
               type: "post",
@@ -53,13 +53,8 @@ export default {
               success(resp) { // 实际上success()是success: function()的简写，表示关键字success对应的值是一个函数
                 if (resp.error_message === "success") {
                     router.push({name: "user_account_login"})
-                } else {
-                    error_message.value = resp.error_message
                 }
               },
-              error(resp) {
-                console.log(resp)
-              }
             })
         }
 
